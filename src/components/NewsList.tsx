@@ -1,6 +1,6 @@
 
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { getNews } from '../api/news';
@@ -16,9 +16,7 @@ export const NewsList = () => {
     const [visibleNews, setVisibleNews] = useState<NewsItem[]>([]);
 
     // Pagination state
-    const apiPageRef = useRef(1);
     const [loading, setLoading] = useState(false);
-    const [hasMoreApi, setHasMoreApi] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     // Intersection Observer hook
@@ -48,9 +46,7 @@ export const NewsList = () => {
         setError(null);
         try {
             const response = await getNews(1);
-            if (response.length === 0) {
-                setHasMoreApi(false);
-            } else {
+            if (response.length > 0) {
                 const sortedData = [...response].sort((a: NewsItem, b: NewsItem) => {
                     const dateA = new Date(a.created_at || 0).getTime();
                     const dateB = new Date(b.created_at || 0).getTime();
@@ -59,7 +55,6 @@ export const NewsList = () => {
 
                 setFetchedNews(sortedData);
                 setVisibleNews(sortedData.slice(0, ITEMS_PER_SCROLL));
-                setHasMoreApi(false);
             }
         } catch (err: unknown) {
             console.error('API Error:', err);
@@ -126,7 +121,7 @@ export const NewsList = () => {
                 </div>
             )}
 
-            {!hasMoreApi && visibleNews.length === fetchedNews.length && fetchedNews.length > 0 && (
+            {visibleNews.length === fetchedNews.length && fetchedNews.length > 0 && (
                 <div className="text-center py-12 text-gray-400">
                     <p>تم تحميل جميع الأخبار</p>
                 </div>

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { NewsItem, NewsResponse } from '../types/news';
+import type { NewsItem } from '../types/news';
 export type { NewsItem };
 
 // Base URL for images as per requirements
